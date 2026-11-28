@@ -103,7 +103,8 @@ def coach_notes(live):
 
 
 def assess(live, server, items):
-    """Market read for each item the player sent to the coach: worth, demand, and a plain verdict."""
+    """Intel on each item the player sent to the coach: worth, movement, price signal, and what to do
+    if selling or if buying. The player's intent is unknown, so both angles are given."""
     if not items:
         return []
     sys.path.insert(0, HERE)
@@ -115,7 +116,7 @@ def assess(live, server, items):
     out, seen = [], set()
     for it in sorted(items, key=lambda i: -int(i.get("t", 0))):
         name = it.get("name", "")
-        if name in seen:            # one assessment per item, newest send wins
+        if name in seen:            # one card per item, newest send wins
             continue
         seen.add(name)
         s = mk.by_name(name) or {}
@@ -123,19 +124,27 @@ def assess(live, server, items):
         se, ec, ask = int(s.get("SE") or 0), int(s.get("EC") or 0), float(s.get("A") or 0)
         count = int(it.get("count") or 1)
         value = round(sa * count)
+        card = dict(it, sale_avg=round(sa, 1), sales_month=se, listed=ec, value=value)
         if not sa:
-            verdict = "No market data - TTC has no sales for this. Keep it, or ask Claude."
-        elif value < 1000:
-            verdict = f"Low value (~{value:,} for all {count}). Not worth a trader slot - keep, use or vendor."
-        elif se >= 60 and ec <= se * 4:
-            verdict = f"Sells fast. Worth listing at about {round(sa):,} each (~{round(value * 0.92):,} after fees)."
-        elif se >= 15:
-            verdict = f"Sells steadily. List at about {round(sa):,} each if you have a free slot."
+            card.update(headline="no market data", selling="TTC has no sales for this; ask Claude.", buying="No price history to judge a deal.")
+            out.append(card); continue
+        movement = "high movement" if se >= 100 else ("steady movement" if se >= 20 else "slow movement")
+        worth = "low value" if sa < 100 else ("mid value" if sa < 1000 else "high value")
+        gap = round((ask / sa - 1) * 100) if ask else 0
+        price = (f"listings {gap}% over what sells" if gap >= 15 else
+                 (f"listings {-gap}% under what sells" if gap <= -10 else "listings near what sells"))
+        each = f"~{round(sa):,}" if sa >= 10 else f"~{sa:.0f}"
+        if value < 1000:
+            selling = f"~{value:,} for all {count}: not worth a trader slot. Keep, use or vendor."
+        elif se >= 20:
+            selling = f"List at about {round(sa):,} each (~{round(value * 0.92):,} for all after fees); it moves."
         else:
-            verdict = f"Sells slowly ({se} a month). List only if you have a spare slot, near {round(sa):,}."
-        gap = round((ask / sa - 1) * 100) if sa and ask else None
-        out.append(dict(it, sale_avg=round(sa, 1), sales_month=se, listed=ec, value=value, verdict=verdict,
-                        ask_gap=gap))
+            selling = f"About {round(sa):,} each, but only {se} sales a month: list only with a spare slot."
+        buying = (f"Plenty listed ({ec:,}); don't pay more than {each} each." if ec >= se else
+                  f"Scarce ({ec} listed for {se} sales a month); fair price is {each}, so expect to pay near it.")
+        card.update(headline=f"{movement} · {worth} ({each} each) · {price}", selling=selling, buying=buying,
+                    ask_gap=gap)
+        out.append(card)
     return out
 
 
@@ -234,7 +243,7 @@ def main(live, work, coach_dir=None):
         print(f"  Low stock: {s_['item']} {s_['have']:,} (target {s_['min']:,})")
     if summary["inbox"]:
         for i in summary["inbox"][:10]:
-            print(f"  Sent to Coach: {i.get('name')} x{i.get('count', 1)} - {i.get('verdict', '')}")
+            print(f"  Intel: {i.get('name')} x{i.get('count', 1)}: {i.get('headline', '')}")
     for w in summary["writs"]:
         if w["steps"]:
             print(f"  Writ: {w['name']}: " + "; ".join(s_["text"] for s_ in w["steps"]))

@@ -16,7 +16,7 @@ local ROWS, ROW_H, WIDTH, TOP = 22, 22, 600, 88   -- defaults; the window is res
 local MAX_ROWS, MIN_ROWS, MIN_W, MAX_W = 40, 6, 460, 1100
 local C = { open="FFFFFF", done="66CC66", partial="E8C15A", skip="808080", approved="7FB2FF", head="E8C15A",
             note="A0A0A0", here="5AC8FA", where="C8B48C", prog="9FC5E8", sect="F0E6D2", empty="707070", tab="A0A0A0", tabOn="FFFFFF" }
-local SECT_C = { Crafting="9FC5E8", Buy="7FD3A0", Sell="E8A55A", Listings="E8C15A", Flip="C9A0DC", Other="A0A0A0" }
+local SECT_C = { Crafting="9FC5E8", Buy="7FD3A0", Sell="E8A55A", Listings="E8C15A", Flip="C9A0DC", Intel="5AC8FA", Other="A0A0A0" }
 local BOX = { open="[  ]", done="[x]", partial="[~]", skip="[-]", approved="[A]" }
 
 local function col(hex, s) return "|c" .. hex .. tostring(s) .. "|r" end
@@ -25,7 +25,7 @@ local function fmt(n) return n and ZO_CommaDelimitNumber(n) or "" end
 
 local function groups() return (CoachClaude_Tasks and CoachClaude_Tasks.groups) or {} end
 CC.groups = groups
-local DEFAULT_SECTIONS = { "Crafting", "Buy", "Sell", "Listings", "Flip" }
+local DEFAULT_SECTIONS = { "Crafting", "Buy", "Sell", "Listings", "Flip", "Intel" }
 local function sections() return (CoachClaude_Tasks and CoachClaude_Tasks.sections) or DEFAULT_SECTIONS end
 
 -- state entry: nil (open) or { s = "done"|"partial"|"skip"|"remove", qty = n, have = n, t = ts }

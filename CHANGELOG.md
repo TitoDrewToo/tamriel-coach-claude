@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.7.2 (2026-11-29)
-- **Send to Coach:** right-click an item in your bags or bank. Your next plan shows it under Sell → "Sent to Coach" with what it's worth, how fast it sells, and a plain verdict (worth listing at ~X / low value / sells slowly).
+- **Send to Coach:** right-click an item in your bags or bank. Your next plan shows an intel card in the new **Intel** tab: how fast it moves, what it's worth, whether listings are over or under what actually sells, and what to do if you're selling or buying.
 - Fixed: the check now reports Coach's store purchases (it was reading the wrong saved file).
 - **Stock targets:** add `"stock": [{"item": "Rubedite Ingot", "min": 100}]` to your plan (or ask Claude). Anything below target shows in a "Low stock" group in Crafting.
 - **Writs:** Coach saves your active crafting writs, so a check can spot missing materials and suggest buys.

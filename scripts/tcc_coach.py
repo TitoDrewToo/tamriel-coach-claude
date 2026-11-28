@@ -20,8 +20,9 @@ Usage: python3 tcc_coach.py <work folder> <AddOns/CoachClaude folder>
 import hashlib, json, os, sys
 from datetime import datetime
 
-SECTIONS = ["Crafting", "Buy", "Sell", "Listings", "Flip"]
+SECTIONS = ["Crafting", "Buy", "Sell", "Listings", "Flip", "Intel"]
 DEFAULT_NOTES = {
+    "Intel": "Items you sent to Coach (right-click > Send to Coach): what they're worth and how they move.",
     "Crafting": "Writs and stock targets.",
     "Buy": "Buys worth making. Flip leads live on the dashboard: TCC - Market > Fast flips to check.",
     "Sell": "Things to list or vendor.",
@@ -98,15 +99,13 @@ def main(work, coach_dir):
     if inbox:
         tasks = []
         for i in inbox:
-            demand = (f"Sells ~{i['sale_avg']:,.0f} each, {i['sales_month']} sales a month, {i['listed']} listed"
-                      if i.get("sale_avg") else "No TTC sales data")
-            if i.get("ask_gap") is not None and i["ask_gap"] >= 15:
-                demand += f". Sellers ask ~{i['ask_gap']}% more than buyers pay"
+            nums = (f"{i['sales_month']:,} sales a month, {i['listed']:,} listed, you have {i.get('count', 1):,}"
+                    if i.get("sale_avg") else f"You have {i.get('count', 1):,}")
             tasks.append({"id": tid("inbox", i.get("name"), i.get("t")), "item": i.get("name"), "qty": i.get("count"),
-                          "text": f"{i.get('name')} x{i.get('count', 1)}: " + (i.get("verdict") or "").split(".")[0],
-                          "note": demand + ". " + (i.get("verdict") or "") + " Tick it once you've decided."})
-        auto.append({"section": "Sell", "name": "Sent to Coach - should you sell?",
-                     "where": "Items you right-clicked > Send to Coach. Hover for the numbers", "tasks": tasks})
+                          "text": f"{i.get('name')}: {i.get('headline', '')}",
+                          "note": f"{nums}.\nIf selling: {i.get('selling', '')}\nIf buying: {i.get('buying', '')}\nTick it when you're done with it."})
+        auto.append({"section": "Intel", "name": "Sent to Coach",
+                     "where": "Items you right-clicked > Send to Coach. Hover a row for what to do if selling or buying", "tasks": tasks})
 
     low = s.get("stock_low") or []
     if low:
