@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
-- Coach saves your active crafting writs (quest steps) so a check can spot missing materials and suggest buys.
+## 1.7.2 (2026-11-29)
+- **Send to Coach:** right-click an item in your bags or bank. It's saved for your next check, so Claude can price it or plan it.
+- **Stock targets:** add `"stock": [{"item": "Rubedite Ingot", "min": 100}]` to your plan (or ask Claude). Anything below target shows in a "Low stock" group in Crafting.
+- **Writs:** Coach saves your active crafting writs, so a check can spot missing materials and suggest buys.
+- **Resizable window:** drag an edge or corner; width and rows per page are remembered.
+- Long rows end in "..." instead of being cut off; hover to read them in full.
 - README: step-by-step guide for the free plan (attach files, copy-paste prompts, keep `tcc_state.zip`).
 
 ## 1.7.1 (2026-11-28)

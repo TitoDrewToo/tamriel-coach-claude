@@ -35,6 +35,10 @@ Works on PC and Mac, EU and NA megaservers. The scripts detect your server, your
 - **Your choices stick:** left-click = done; right-click = partial ("bought some, need alternatives" or "listed some, keeping the rest as stock"), skip or remove. Claude respects them next time.
 - **Automatic Listings section:** what is on your traders, sales since your last check, and listings priced above what buyers actually pay.
 - **Approved buys (1.7):** approve a buy task, open that guild's store, and Coach buys it inside your rules. See below.
+- **Send to Coach:** right-click any item in your bags or bank → "Send to Coach". Your next check plans it (sell it, price it, keep it).
+- **Stock targets:** tell Claude "keep at least 100 Rubedite Ingot". Anything below target shows under Crafting as "Low stock".
+- **Writs:** your active crafting writs are saved, so a check can tell you what's missing before you craft.
+- **Resizable window:** drag an edge or corner; long rows end in "..." and show in full on hover.
 
 ## Setup
 

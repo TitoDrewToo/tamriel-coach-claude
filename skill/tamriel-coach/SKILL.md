@@ -13,7 +13,7 @@ ESO folder: `Documents/Elder Scrolls Online/live/` (Windows may use `OneDrive/Do
 
 | File | What it holds |
 |---|---|
-| `SavedVariables/CoachClaude.lua` | The player's ticks: `state[taskId] = {s=done|partial|skip|remove|approved|open, qty, why}` plus a log. Since 1.7 also `rules` (their store settings), `buys` (every store purchase: item, qty, total, unit, guild, seller, how, `dry` for dry runs), `decisions` (offered / accepted / skipped) `seen` (the stacks and prices found at each store search, keyed `item@guild`) and `writs` (active crafting writs and their steps, e.g. "Craft Normal Quicksilver Sword: 0 / 1"; compare with IIfA inventory to find missing materials, then suggest buy tasks for those) |
+| `SavedVariables/CoachClaude.lua` | The player's ticks: `state[taskId] = {s=done|partial|skip|remove|approved|open, qty, why}` plus a log. Since 1.7 also `rules` (their store settings), `buys` (every store purchase: item, qty, total, unit, guild, seller, how, `dry` for dry runs), `decisions` (offered / accepted / skipped) `seen` (the stacks and prices found at each store search, keyed `item@guild`) and `inbox` (items the player right-clicked → "Send to Coach": plan or price each one, then tell them to expect it in the plan) and `writs` (active crafting writs and their steps, e.g. "Craft Normal Quicksilver Sword: 0 / 1"; compare with IIfA inventory to find missing materials, then suggest buy tasks for those) |
 | `SavedVariables/TamrielTradeCentre.lua` | Their guild listings and guild sale history (TTC addon) |
 | `SavedVariables/IIfA.lua` | Inventory across bags, bank, craft bag and houses, plus gold (Inventory Insight) |
 | `AddOns/TamrielTradeCentre/PriceTableEU.lua` or `PriceTableNA.lua` | Market prices. `SA` average sale, `SE` sales count (~30 days), `S` suggested, `A` average listing, `N` lowest listing anywhere, `EC` listing count |
@@ -72,6 +72,7 @@ If TTC hasn't recorded sales the player saw in their mail, ask them to open that
 - Players can list in their own guilds' stores **from any bank**; travel is only needed to buy.
 - To verify a buy lead live, use the TTC website for their megaserver (`check_summary.json` → `ttc_site`): `<ttc_site>/pc/Trade/SearchResult?ItemID=<TTC id>&PriceMax=<cap>`. TTC item ids come from `ItemLookUpTable_*.lua`, not the game's item ids. Only do this when the player asks; it is their lookup, not an automated scrape.
 - Never suggest selling materials the player said they are keeping.
+- **Stock targets:** when the player says "keep at least N of X", add `{"item": "X", "min": N}` to `"stock"` in `coach_plan.json` (top level, next to `groups`). `tcc_check.py` compares them with Inventory Insight counts and reports "Low stock"; `tcc_coach.py` adds a "Low stock" group to Crafting. Item names must match the game exactly.
 - For buy targets, `seen` in CoachClaude.lua holds what the store actually had at the player's last visit: fresher than the price table. If listings sit above the sale average, say so rather than setting a target nothing will meet.
 
 ## Approved buys (1.7)

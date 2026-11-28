@@ -57,6 +57,51 @@ def coach_buys(live, since):
     return sorted((b for b in found if int(b.get("t", 0)) > since), key=lambda b: b.get("t", 0))
 
 
+def inventory_counts(live, server):
+    """Item name -> total count across bags, bank, craft bag and houses (Inventory Insight)."""
+    path = os.path.join(live, "SavedVariables", "IIfA.lua")
+    if not os.path.exists(path):
+        return {}
+    sys.path.insert(0, HERE)
+    from tcc_export import read_var
+    try:
+        d = read_var(path, "IIFA_DATABASE")
+    except (ValueError, json.JSONDecodeError):
+        return {}
+    counts = {}
+    for acct, a in d.items():
+        if not str(acct).startswith("@"):
+            continue
+        servers = a.get("servers", {})
+        srv = servers.get(server) or next(iter(servers.values()), {})
+        for v in srv.get("DBv3", {}).values():
+            name = v.get("itemName", "")
+            for b in v.get("locations", {}).values():
+                counts[name] = counts.get(name, 0) + sum(b.get("bagSlot", {}).values())
+    return counts
+
+
+def coach_notes(live):
+    """What the player flagged in game: items sent to the coach, and active crafting writs."""
+    path = os.path.join(live, "SavedVariables", "CoachClaude.lua")
+    if not os.path.exists(path):
+        return [], []
+    sys.path.insert(0, HERE)
+    from tcc_export import read_var
+    try:
+        sv = read_var(path, "CoachClaude_SV")
+    except (ValueError, json.JSONDecodeError):
+        return [], []
+    L = lambda x: list(x.values()) if isinstance(x, dict) else (x or [])
+    inbox, writs = [], []
+    for acct in sv.get("Default", {}).values():
+        a = acct.get("$AccountWide", {})
+        inbox += L(a.get("inbox"))
+        for q in L((a.get("writs") or {}).get("quests")):
+            writs.append({"name": q.get("name"), "steps": [s for s in L(q.get("steps")) if not s.get("done")]})
+    return inbox, writs
+
+
 def main(live, work, coach_dir=None):
     os.makedirs(work, exist_ok=True)
     state_path = os.path.join(work, "market_state.json")
@@ -116,6 +161,13 @@ def main(live, work, coach_dir=None):
                                           "margin_per_unit_gold", "market_sales_30d")} for r in opps[:5]],
         "previous_check": last.get("at"),
     }
+    # stock targets from coach_plan.json: {"stock": [{"item": "Rubedite Ingot", "min": 100}]}
+    plan_path = os.path.join(work, "coach_plan.json")
+    targets = (json.load(open(plan_path)).get("stock", []) if os.path.exists(plan_path) else [])
+    counts = inventory_counts(live, summary.get("server") or "EU") if targets else {}
+    summary["stock_low"] = [{"item": t["item"], "have": counts.get(t["item"], 0), "min": int(t["min"])}
+                            for t in targets if counts.get(t["item"], 0) < int(t["min"])]
+    summary["inbox"], summary["writs"] = coach_notes(live)
     buys = coach_buys(live, int(last.get("coach_buys_t", 0)))
     real = [b for b in buys if not b.get("dry")]
     summary["coach_buys"] = real
@@ -140,6 +192,13 @@ def main(live, work, coach_dir=None):
         for b in buys[-12:]:
             print(f"    {'DRY ' if b.get('dry') else ''}{b['item']} x{b['qty']} @ {round(float(b['unit'])):,} = {int(b['total']):,}"
                   f"  at {b.get('guild', '?')}  ({b.get('how', '')})")
+    for s_ in summary["stock_low"]:
+        print(f"  Low stock: {s_['item']} {s_['have']:,} (target {s_['min']:,})")
+    if summary["inbox"]:
+        print("  Sent to Coach: " + ", ".join(f"{i.get('name')} x{i.get('count', 1)}" for i in summary["inbox"][-10:]))
+    for w in summary["writs"]:
+        if w["steps"]:
+            print(f"  Writ: {w['name']}: " + "; ".join(s_["text"] for s_ in w["steps"]))
     print("  Dashboard files changed: " + (", ".join(k for k, v in changed.items() if v) or "none"))
 
     if coach_dir:

@@ -94,6 +94,15 @@ def main(work, coach_dir):
         auto.append({"section": "Listings", "name": "Above market - relist lower when they expire",
                      "where": "Priced over what buyers actually pay (TTC sale average). No action now", "tasks": tasks})
 
+    low = s.get("stock_low") or []
+    if low:
+        auto.append({"section": "Crafting", "name": f"Low stock - {len(low)} below your targets",
+                     "where": "Targets come from your plan (\"stock\"). Restock by refining, farming or an approved buy",
+                     "tasks": [{"id": tid("stock", r["item"]), "item": r["item"], "qty": r["min"] - r["have"],
+                                "text": f"{r['item']}: {n(r['have'])} of {n(r['min'])}",
+                                "note": f"Short by {n(r['min'] - r['have'])}. Ask Claude for a buy task if you'd rather buy than farm"}
+                               for r in low]})
+
     hand = plan.get("groups", [])
     for g in hand:
         for t in g.get("tasks", []):
