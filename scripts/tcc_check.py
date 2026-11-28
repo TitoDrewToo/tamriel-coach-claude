@@ -102,6 +102,43 @@ def coach_notes(live):
     return inbox, writs
 
 
+def assess(live, server, items):
+    """Market read for each item the player sent to the coach: worth, demand, and a plain verdict."""
+    if not items:
+        return []
+    sys.path.insert(0, HERE)
+    from tcc_export import Market
+    try:
+        mk = Market(os.path.join(live, "AddOns"), server)
+    except Exception:
+        return items
+    out, seen = [], set()
+    for it in sorted(items, key=lambda i: -int(i.get("t", 0))):
+        name = it.get("name", "")
+        if name in seen:            # one assessment per item, newest send wins
+            continue
+        seen.add(name)
+        s = mk.by_name(name) or {}
+        sa = float(s.get("SA") or s.get("A") or 0)
+        se, ec, ask = int(s.get("SE") or 0), int(s.get("EC") or 0), float(s.get("A") or 0)
+        count = int(it.get("count") or 1)
+        value = round(sa * count)
+        if not sa:
+            verdict = "No market data - TTC has no sales for this. Keep it, or ask Claude."
+        elif value < 1000:
+            verdict = f"Low value (~{value:,} for all {count}). Not worth a trader slot - keep, use or vendor."
+        elif se >= 60 and ec <= se * 4:
+            verdict = f"Sells fast. Worth listing at about {round(sa):,} each (~{round(value * 0.92):,} after fees)."
+        elif se >= 15:
+            verdict = f"Sells steadily. List at about {round(sa):,} each if you have a free slot."
+        else:
+            verdict = f"Sells slowly ({se} a month). List only if you have a spare slot, near {round(sa):,}."
+        gap = round((ask / sa - 1) * 100) if sa and ask else None
+        out.append(dict(it, sale_avg=round(sa, 1), sales_month=se, listed=ec, value=value, verdict=verdict,
+                        ask_gap=gap))
+    return out
+
+
 def main(live, work, coach_dir=None):
     os.makedirs(work, exist_ok=True)
     state_path = os.path.join(work, "market_state.json")
@@ -168,6 +205,7 @@ def main(live, work, coach_dir=None):
     summary["stock_low"] = [{"item": t["item"], "have": counts.get(t["item"], 0), "min": int(t["min"])}
                             for t in targets if counts.get(t["item"], 0) < int(t["min"])]
     summary["inbox"], summary["writs"] = coach_notes(live)
+    summary["inbox"] = assess(live, summary.get("server") or "EU", summary["inbox"])
     buys = coach_buys(live, int(last.get("coach_buys_t", 0)))
     real = [b for b in buys if not b.get("dry")]
     summary["coach_buys"] = real
@@ -195,7 +233,8 @@ def main(live, work, coach_dir=None):
     for s_ in summary["stock_low"]:
         print(f"  Low stock: {s_['item']} {s_['have']:,} (target {s_['min']:,})")
     if summary["inbox"]:
-        print("  Sent to Coach: " + ", ".join(f"{i.get('name')} x{i.get('count', 1)}" for i in summary["inbox"][-10:]))
+        for i in summary["inbox"][:10]:
+            print(f"  Sent to Coach: {i.get('name')} x{i.get('count', 1)} - {i.get('verdict', '')}")
     for w in summary["writs"]:
         if w["steps"]:
             print(f"  Writ: {w['name']}: " + "; ".join(s_["text"] for s_ in w["steps"]))

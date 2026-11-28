@@ -94,6 +94,20 @@ def main(work, coach_dir):
         auto.append({"section": "Listings", "name": "Above market - relist lower when they expire",
                      "where": "Priced over what buyers actually pay (TTC sale average). No action now", "tasks": tasks})
 
+    inbox = s.get("inbox") or []
+    if inbox:
+        tasks = []
+        for i in inbox:
+            demand = (f"Sells ~{i['sale_avg']:,.0f} each, {i['sales_month']} sales a month, {i['listed']} listed"
+                      if i.get("sale_avg") else "No TTC sales data")
+            if i.get("ask_gap") is not None and i["ask_gap"] >= 15:
+                demand += f". Sellers ask ~{i['ask_gap']}% more than buyers pay"
+            tasks.append({"id": tid("inbox", i.get("name"), i.get("t")), "item": i.get("name"), "qty": i.get("count"),
+                          "text": f"{i.get('name')} x{i.get('count', 1)}: " + (i.get("verdict") or "").split(".")[0],
+                          "note": demand + ". " + (i.get("verdict") or "") + " Tick it once you've decided."})
+        auto.append({"section": "Sell", "name": "Sent to Coach - should you sell?",
+                     "where": "Items you right-clicked > Send to Coach. Hover for the numbers", "tasks": tasks})
+
     low = s.get("stock_low") or []
     if low:
         auto.append({"section": "Crafting", "name": f"Low stock - {len(low)} below your targets",
