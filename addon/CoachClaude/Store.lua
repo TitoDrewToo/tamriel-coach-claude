@@ -203,7 +203,9 @@ function S.Evaluate(t, rows, other)
     end
   end
 
-  if bigger[1] and bigger[1].unit <= ceil then
+  -- skip when the close match already offers the same kind of stack (same size, same or better price)
+  local sameAsClose = close and bigger[1] and bigger[1].stack == close.stack and bigger[1].unit >= close.unit
+  if bigger[1] and bigger[1].unit <= ceil and not sameAsClose then
     local r = bigger[1]
     local extra = r.stack - need
     local worth = t.avg and (extra * t.avg) or nil

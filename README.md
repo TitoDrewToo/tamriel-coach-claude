@@ -4,6 +4,8 @@
 
 Claude reads your saved game data (from Tamriel Trade Centre and Inventory Insight) and writes your plan. The **Coach Claude** addon shows it in game as a tabbed checklist. Your ticks go back to Claude on the next "check".
 
+![Coach Claude at a guild trader: an approved buy made (dry run), a close match and an over-price decision](docs/images/coach-at-trader.jpg)
+
 ```
 Claude  --writes-->  AddOns/CoachClaude/Tasks.lua  --/reloadui-->  in-game checklist
    ^                                                                      |
@@ -71,6 +73,8 @@ This works, with more manual steps; if your TTC file is large, Claude Pro handle
 
 ## Approved buys at the guild store
 
+<img src="docs/images/coach-store-window.jpg" alt="The STORE block: would buy, close match, over your price rule" width="480" align="right">
+
 Like Dolgubon's Lazy Writ Crafter at a crafting station: nothing happens until **you** open a guild store. Then Coach checks only the buy tasks **you approved** for that guild, one search every few seconds, and acts only **inside your rules**.
 
 - **Exact match inside your rules** (the quantity you planned, at or under your ceiling): bought automatically.
@@ -100,6 +104,8 @@ Like Dolgubon's Lazy Writ Crafter at a crafting station: nothing happens until *
 | Also check items planned for other guilds | On | Shows them as "Also here" decisions |
 
 Change a setting with left-click (up) or right-click (down). Changes apply at once.
+
+<br clear="right">
 
 ## The scripts
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1 (2026-11-28)
+- A stack already offered as a close match is no longer offered again as "more stock" (or as a partial), even when the store has several identical stacks.
+- Screenshots in the README.
+
 ## 1.7.0 (2026-11-28), approved buys
 - Approve buy tasks (click until `[A]`, or Claude marks them when you say so in chat).
 - When you open a guild store, approved buys for that guild run inside your rules: exact matches are bought, everything else becomes a decision row (close match, bigger stack, partial, over your price rule, rejected by gold rule, also here). Left-click buys, right-click skips.

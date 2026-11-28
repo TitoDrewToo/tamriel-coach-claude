@@ -1,4 +1,4 @@
--- Coach Claude v1.7.0
+-- Coach Claude v1.7.1
 -- Task list written by the coach (Tasks.lua). Your actions are saved to CoachClaude_SV for the coach to read.
 -- Left-click task: done / undo. Buy tasks the store can act on cycle open -> approved -> done.
 -- Right-click task: menu (approve, done, one partial, skip, remove, reset).

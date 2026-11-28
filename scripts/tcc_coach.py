@@ -57,7 +57,7 @@ def tid(*parts):
 
 
 def utc_offset():
-    """Local offset as +8 or -5:30, unambiguous unlike zone abbreviations (PST is both Manila and Pacific)."""
+    """Local offset as +8 or -5:30, unambiguous unlike zone abbreviations (IST is India, Ireland and Israel)."""
     off = datetime.now().astimezone().utcoffset().total_seconds() / 60
     sign = "+" if off >= 0 else "-"
     h, m = divmod(int(abs(off)), 60)
