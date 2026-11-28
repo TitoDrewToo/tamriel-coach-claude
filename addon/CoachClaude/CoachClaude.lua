@@ -467,6 +467,34 @@ function CC.ToggleSettings()
   CC.Refresh()
 end
 
+-- Active crafting writs (quest steps), saved for your coach so a check can see what they need.
+-- ESO keeps this only in the quest journal; no other addon saves it.
+local function snapshotWrits()
+  local out = { t = GetTimeStamp(), quests = {} }
+  for i = 1, (MAX_JOURNAL_QUESTS or 25) do
+    if IsValidQuestIndex(i) and GetJournalQuestType(i) == QUEST_TYPE_CRAFTING then
+      local q = { name = GetJournalQuestName(i), steps = {} }
+      for step = 1, GetJournalQuestNumSteps(i) do
+        for c = 1, GetJournalQuestNumConditions(i, step) do
+          local text, cur, max, isFail, isComplete, _, isVisible = GetJournalQuestConditionInfo(i, step, c)
+          if text and text ~= "" and isVisible ~= false and not isFail then
+            q.steps[#q.steps + 1] = { text = text, cur = cur, max = max, done = isComplete or nil }
+          end
+        end
+      end
+      out.quests[#out.quests + 1] = q
+    end
+  end
+  CC.sv.writs = out
+end
+CC.SnapshotWrits = snapshotWrits
+
+local function writsChanged()
+  if CC.writTimer then return end
+  CC.writTimer = true
+  zo_callLater(function() CC.writTimer = nil; snapshotWrits() end, 500)
+end
+
 local function slash(arg)
   arg = (arg or ""):lower()
   if arg == "reset" then
@@ -521,6 +549,9 @@ local function onLoaded(_, addon)
       zo_callLater(function() CC.pending = false; CC.Refresh() end, 500)
     end
   end)
+  for _, ev in ipairs({ EVENT_PLAYER_ACTIVATED, EVENT_QUEST_ADDED, EVENT_QUEST_REMOVED, EVENT_QUEST_CONDITION_COUNTER_CHANGED }) do
+    if ev then EVENT_MANAGER:RegisterForEvent(CC.name .. "Writs", ev, writsChanged) end
+  end
   if CC.sv.visible then CC.Show(true) end
 end
 

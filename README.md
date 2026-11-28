@@ -19,7 +19,7 @@ Claude  --writes-->  AddOns/CoachClaude/Tasks.lua  --/reloadui-->  in-game check
 | | What you need | What you get |
 |---|---|---|
 | **The addon** | Nothing: free, install like any addon | The coach window and your plan in game |
-| **The coach** | Any Claude plan that lets you attach files | Attach your saved files, say "check", get your plan back. Large trading histories (TTC's file can approach 1 MB) work best on Claude Pro |
+| **The coach** | Any Claude plan, including Free | Attach your saved files, paste the check prompt, download your new plan. See [On the free plan](#on-the-free-plan-copy-and-paste). Large trading histories (TTC's file can approach 1 MB) are smoother on Claude Pro |
 | **Best experience: Claude Pro** | The Claude desktop app connected to your ESO folder | Claude sets everything up for you, and every check is one word: "check" |
 | **Optional upgrade: the analyzer** | AVIntelligence Smart Storage (free trial) | Dashboards of your trading, built by Claude (see below) |
 
@@ -55,13 +55,34 @@ Works on PC and Mac, EU and NA megaservers. The scripts detect your server, your
 4. **Claude skill:** upload `tamriel-coach-skill.zip` in Claude's skills settings, so your Claude knows the files, the plan format and the pricing rules.
 5. In game: character screen → **Add-Ons** → enable Coach Claude, TTC and Inventory Insight.
 
-### Without Claude Pro (any Claude plan that takes attachments)
+### On the free plan (copy and paste)
 
-This works, with more manual steps; if your TTC file is large, Claude Pro handles it more reliably. Attach these when you say "check", and save the `Tasks.lua` Claude gives you into `live/AddOns/CoachClaude/`:
+The free plan works: it supports skills and lets Claude run code and create files. You attach your saved files and copy one file back yourself. Usage limits are tighter than on Pro, so **start a new chat for each check**.
 
-- `live/SavedVariables/CoachClaude.lua`
-- `live/SavedVariables/TamrielTradeCentre.lua`
-- `live/SavedVariables/IIfA.lua`
+**One-time setup**
+1. In Claude: **Settings → Capabilities** → turn on **Code execution and file creation**.
+2. **Customize → Skills** → upload `tamriel-coach-skill.zip` (from the [latest release](https://github.com/TitoDrewToo/tamriel-coach-claude/releases/latest)).
+3. Install the addon: unzip `CoachClaude-x.y.z.zip` into `Documents/Elder Scrolls Online/live/AddOns/`, then enable Coach Claude, Tamriel Trade Centre and Inventory Insight in game.
+4. Make a folder for your coach files, for example `Documents/TCC`. Claude gives you a `tcc_state.zip` after every check; keep the latest one there.
+5. In a new chat, attach the files listed under "Every check" (no `tcc_state.zip` yet) and paste:
+
+   > Set me up for Tamriel Coach. I play on the EU server (or NA), my time zone is UTC+8 (change to yours). My guilds are: Guild One, Guild Two. Make my first plan from the attached files and give me Tasks.lua and tcc_state.zip to download.
+
+**Every check** (new chat each time)
+1. In game: visit your guild stores and bank, then `/reloadui`.
+2. Attach:
+   - from `live/SavedVariables/`: `CoachClaude.lua` (ticks, purchases, writs), `TamrielTradeCentre.lua` (your listings and sales), `IIfA.lua` (inventory)
+   - from `live/AddOns/TamrielTradeCentre/`: `PriceTableEU.lua` (or `PriceTableNA.lua`) and `ItemLookUpTable_EN.lua` (or your language)
+   - your latest `tcc_state.zip` (sales log and the coach's notes from last time)
+3. Paste:
+
+   > Check. Tamriel Coach daily check for my attached files. Report sales, anything needing attention, and give me the new Tasks.lua and tcc_state.zip.
+
+4. Save `Tasks.lua` into `live/AddOns/CoachClaude/` (replace the old one) and the new `tcc_state.zip` into your coach folder, then `/reloadui`.
+
+To approve buys in chat, add for example: *"Approve the Rosin buy."* Without that, nothing is pre-approved; you approve in game.
+
+`tcc_state.zip` is what lets each new chat carry on: it holds the sales log (TTC drops old sales from its own file) and the plan notes that keep your task ids and ticks lined up. If you lose it, the next check still works but starts the sales log again.
 
 ## Daily loop
 

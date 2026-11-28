@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Coach saves your active crafting writs (quest steps) so a check can spot missing materials and suggest buys.
+- README: step-by-step guide for the free plan (attach files, copy-paste prompts, keep `tcc_state.zip`).
+
 ## 1.7.1 (2026-11-28)
 - A stack already offered as a close match is no longer offered again as "more stock" (or as a partial), even when the store has several identical stacks.
 - Screenshots in the README.

@@ -13,7 +13,7 @@ ESO folder: `Documents/Elder Scrolls Online/live/` (Windows may use `OneDrive/Do
 
 | File | What it holds |
 |---|---|
-| `SavedVariables/CoachClaude.lua` | The player's ticks: `state[taskId] = {s=done|partial|skip|remove|approved|open, qty, why}` plus a log. Since 1.7 also `rules` (their store settings), `buys` (every store purchase: item, qty, total, unit, guild, seller, how, `dry` for dry runs), `decisions` (offered / accepted / skipped) and `seen` (the stacks and prices found at each store search, keyed `item@guild`) |
+| `SavedVariables/CoachClaude.lua` | The player's ticks: `state[taskId] = {s=done|partial|skip|remove|approved|open, qty, why}` plus a log. Since 1.7 also `rules` (their store settings), `buys` (every store purchase: item, qty, total, unit, guild, seller, how, `dry` for dry runs), `decisions` (offered / accepted / skipped) `seen` (the stacks and prices found at each store search, keyed `item@guild`) and `writs` (active crafting writs and their steps, e.g. "Craft Normal Quicksilver Sword: 0 / 1"; compare with IIfA inventory to find missing materials, then suggest buy tasks for those) |
 | `SavedVariables/TamrielTradeCentre.lua` | Their guild listings and guild sale history (TTC addon) |
 | `SavedVariables/IIfA.lua` | Inventory across bags, bank, craft bag and houses, plus gold (Inventory Insight) |
 | `AddOns/TamrielTradeCentre/PriceTableEU.lua` or `PriceTableNA.lua` | Market prices. `SA` average sale, `SE` sales count (~30 days), `S` suggested, `A` average listing, `N` lowest listing anywhere, `EC` listing count |
@@ -21,7 +21,11 @@ ESO folder: `Documents/Elder Scrolls Online/live/` (Windows may use `OneDrive/Do
 
 SavedVariables are written only on `/reloadui` or logout. If something looks stale, ask the player to `/reloadui` first.
 
-If you can't read their folder (no file access in this chat), ask them to attach the three SavedVariables files and their price table, and give `Tasks.lua` back as a file to save into `AddOns/CoachClaude/`.
+If you can't read their folder (no file access in this chat, e.g. the free plan), work from attachments:
+- Ask for `CoachClaude.lua`, `TamrielTradeCentre.lua`, `IIfA.lua` (SavedVariables), `PriceTableEU.lua`/`PriceTableNA.lua` and `ItemLookUpTable_<LANG>.lua` (AddOns/TamrielTradeCentre), and their latest `tcc_state.zip` if they have one.
+- Rebuild the layout the scripts expect in your sandbox: `live/SavedVariables/…`, `live/AddOns/TamrielTradeCentre/…`, and a work folder holding what `tcc_state.zip` contains (`market_state.json`, `coach_plan.json`, `state.json`). Then run `tcc_check.py` as usual.
+- Give back two files: `Tasks.lua` (to save into `AddOns/CoachClaude/`) and a fresh `tcc_state.zip` with the updated `market_state.json` and `coach_plan.json` (plus `state.json` if one exists). Remind them to keep only the newest zip. Never drop the sales log: if no zip was attached, say the sales log starts fresh.
+- Process the big files with code; don't read them into the conversation.
 
 ## First-time setup ("set me up")
 
