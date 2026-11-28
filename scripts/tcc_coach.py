@@ -10,6 +10,11 @@ Build the coach's Tasks.lua from a check.
 
 Task ids stay stable between checks so your ticks in game carry over.
 
+Buy tasks the addon can act on at a guild store (approved buys, v1.7+) need, in a group with "guild":
+    {"id": "...", "kind": "buy", "item": "Kuta", "qty": 20, "price": 100, "avg": 110, "approved": false}
+  price = target per item, avg = TTC sale average (for the never-above-average rule).
+  "approved": true only when the player said so in chat; otherwise they approve in game.
+
 Usage: python3 tcc_coach.py <work folder> <AddOns/CoachClaude folder>
 """
 import hashlib, json, os, sys
@@ -90,6 +95,10 @@ def main(work, coach_dir):
                      "where": "Priced over what buyers actually pay (TTC sale average). No action now", "tasks": tasks})
 
     hand = plan.get("groups", [])
+    for g in hand:
+        for t in g.get("tasks", []):
+            if t.get("kind") == "buy" and g.get("guild") and not all(t.get(k) for k in ("item", "qty", "price")):
+                print(f"  note: buy task {t.get('id')} in '{g.get('name')}' lacks item/qty/price - the store can't act on it")
     groups = auto + hand
     notes = dict(DEFAULT_NOTES, **plan.get("sectionNotes", {}))
     message = plan.get("message") or (f"{len(s['new_sales'])} new sales (~{n(s['new_sales_net'])} net). "

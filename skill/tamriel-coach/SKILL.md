@@ -13,7 +13,7 @@ ESO folder: `Documents/Elder Scrolls Online/live/` (Windows may use `OneDrive/Do
 
 | File | What it holds |
 |---|---|
-| `SavedVariables/CoachClaude.lua` | The player's ticks: `state[taskId] = {s=done|partial|skip|remove, qty, why}` plus a log |
+| `SavedVariables/CoachClaude.lua` | The player's ticks: `state[taskId] = {s=done|partial|skip|remove|approved|open, qty, why}` plus a log. Since 1.7 also `rules` (their store settings), `buys` (every store purchase: item, qty, total, unit, guild, seller, how, `dry` for dry runs), `decisions` (offered / accepted / skipped) and `seen` (the stacks and prices found at each store search, keyed `item@guild`) |
 | `SavedVariables/TamrielTradeCentre.lua` | Their guild listings and guild sale history (TTC addon) |
 | `SavedVariables/IIfA.lua` | Inventory across bags, bank, craft bag and houses, plus gold (Inventory Insight) |
 | `AddOns/TamrielTradeCentre/PriceTableEU.lua` or `PriceTableNA.lua` | Market prices. `SA` average sale, `SE` sales count (~30 days), `S` suggested, `A` average listing, `N` lowest listing anywhere, `EC` listing count |
@@ -28,7 +28,7 @@ If you can't read their folder (no file access in this chat), ask them to attach
 You need write access to their ESO `live` folder (Claude desktop app: connect the folder to the chat). Without it, walk them through the README's manual steps.
 
 1. **Find the ESO folder.** Confirm `live/AddOns` and `live/SavedVariables` exist.
-2. **Install Coach Claude.** Copy `assets/CoachClaude/` (`CoachClaude.txt`, `CoachClaude.lua`, `Tasks.lua`) into `live/AddOns/CoachClaude/`. Never overwrite a `Tasks.lua` that already holds a real plan.
+2. **Install Coach Claude.** Copy `assets/CoachClaude/` (`CoachClaude.txt`, `CoachClaude.lua`, `Store.lua`, `Tasks.lua`) into `live/AddOns/CoachClaude/`. Never overwrite a `Tasks.lua` that already holds a real plan.
 3. **Copy the scripts** from `scripts/` into `Documents/TCC/` (create it).
 4. **Check dependencies** in `live/AddOns/`: `TamrielTradeCentre`, `IIfA` (Inventory Insight), and the libraries they need (`LibAddonMenu-2.0`, `LibCustomMenu`, `LibAsync`, `LibMediaProvider`). Optional: `DolgubonsLazyWritCreator`.
 5. **Install what's missing.** Recommend **Minion** (the official addon manager, esoui.com/minion). If you can download files in this session, you may install from esoui.com download pages instead; make sure each addon's `.txt` manifest sits at the top of its folder.
@@ -50,8 +50,10 @@ Report what you installed and what's still missing in a short list.
    - `partial` + `why = "sell_keep"`: they sold or listed some and are **keeping the rest as stock**. Don't suggest selling the remainder unless they ask.
    - `skip`: keep the task with the **same id** (it stays greyed in game).
    - `remove`: never suggest it again.
-3. Report briefly: new sales (net after fees), anything needing attention.
-4. Update `coach_plan.json` with your judgment calls (Crafting, Buy, Sell, Flip), run `python3 Documents/TCC/tcc_coach.py Documents/TCC <live>/AddOns/CoachClaude`, and tell the player to `/reloadui`.
+   - `approved`: they want the addon to buy it at that guild's store. Keep the task (same id) until it is done.
+3. Store purchases: `tcc_check.py` prints "Coach store buys" since the last check (real ones and dry runs separately). Report what was bought and spent. Skipped decisions mean the player passed on that offer; don't re-suggest the same listing.
+4. Report briefly: new sales (net after fees), anything needing attention.
+5. Update `coach_plan.json` with your judgment calls (Crafting, Buy, Sell, Flip), run `python3 Documents/TCC/tcc_coach.py Documents/TCC <live>/AddOns/CoachClaude`, and tell the player to `/reloadui`.
 
 If TTC hasn't recorded sales the player saw in their mail, ask them to open that guild's **History** tab (or visit its trader) and `/reloadui`.
 
@@ -66,6 +68,17 @@ If TTC hasn't recorded sales the player saw in their mail, ask them to open that
 - Players can list in their own guilds' stores **from any bank**; travel is only needed to buy.
 - To verify a buy lead live, use the TTC website for their megaserver (`check_summary.json` → `ttc_site`): `<ttc_site>/pc/Trade/SearchResult?ItemID=<TTC id>&PriceMax=<cap>`. TTC item ids come from `ItemLookUpTable_*.lua`, not the game's item ids. Only do this when the player asks; it is their lookup, not an automated scrape.
 - Never suggest selling materials the player said they are keeping.
+- For buy targets, `seen` in CoachClaude.lua holds what the store actually had at the player's last visit: fresher than the price table. If listings sit above the sale average, say so rather than setting a target nothing will meet.
+
+## Approved buys (1.7)
+
+The addon can buy at a guild store, but only what the player approved, only when they open that store, and only inside the rules in their Settings. It never acts on its own otherwise.
+
+- A buy task the store can act on needs `kind = "buy"`, `item`, `qty`, `price` (target **per item**), ideally `avg` (TTC sale average, for the never-above-average rule), in a group with `guild` (the guild whose store it is for) and `where`.
+- **Approval belongs to the player.** They approve in game (left-click cycles open → approved → done; or right-click → Approve). Set `"approved": true` in `coach_plan.json` only when the player clearly said so in chat ("approve the Rosin buy"). Never pre-approve on your own judgment.
+- At the store: an exact-quantity stack at or under the ceiling (`price` + tolerance, capped by `avg` when that rule is on) is bought automatically (unless they turned automatic buying off). Everything else becomes a decision row they click: close match (±10% quantity, completes the task), bigger stack, partial or fill, over the price rule, rejected by the gold rule, or "also here" for items planned for another guild.
+- Their Settings: dry run (on by default; nothing is spent), check on open, automatic buying, confirm each automatic buy, tolerance, close-match size, never above the sale average, gold cap per visit, keep at least, other guilds. Respect them; if a target can't work under their rules, say which rule blocks it.
+- Selling (listing approved items) is not automated yet.
 
 ## Tasks.lua format
 
@@ -101,8 +114,10 @@ CoachClaude_Tasks = {
 ## In-game controls (to explain to the player)
 
 - Tabs across the top: **All** or one section. Hover a tab for its note.
-- Left-click a task: done. Right-click: partial (buy: "bought some, need alternatives"; sell: "listed some, keep the rest"), skip, remove, reset.
-- Click a section or group header to fold it. `/coach` shows or hides the window; `/coach fold` collapses it.
+- Left-click a task: done. Buy tasks the store can act on cycle open → approved `[A]` → done. Right-click: approve/unapprove, partial (buy: "bought some, need alternatives"; sell: "listed some, keep the rest"), skip, remove, reset.
+- **Settings** (top right) shows the store rules; left-click a value to raise or toggle it, right-click to lower it; **[Tasks]** goes back.
+- At a guild store a **STORE** block appears on top: what was bought, and decision rows (left-click buys, right-click skips). Hover for the math.
+- Click a section or group header to fold it. `/coach` shows or hides the window; `/coach fold` collapses it; `/coach settings`, `/coach run` (at a store), `/coach dry` (toggle dry run).
 
 ## Optional: the analyzer (AVIntelligence Smart Storage)
 

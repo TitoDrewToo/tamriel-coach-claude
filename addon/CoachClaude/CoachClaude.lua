@@ -1,6 +1,8 @@
--- Coach Claude v1.6.0
+-- Coach Claude v1.7.0
 -- Task list written by the coach (Tasks.lua). Your actions are saved to CoachClaude_SV for the coach to read.
--- Left-click task: done / undo.  Right-click task: menu (done, one partial, skip, remove, reset).
+-- Left-click task: done / undo. Buy tasks the store can act on cycle open -> approved -> done.
+-- Right-click task: menu (approve, done, one partial, skip, remove, reset).
+-- Approved buys run when you open that guild's store, inside your rules (Settings, top right). See Store.lua.
 -- Partial: buy tasks = "bought some, need alternatives"; sell tasks = "listed some, keeping the rest as stock".
 -- Tabs across the top: All or one section (Crafting, Buy, Sell, Listings, Flip). The window remembers the last tab.
 -- In "All", sections show in a fixed order; click a section header to fold it.
@@ -11,22 +13,37 @@ local CC = CoachClaude
 CC.name = "CoachClaude"
 
 local ROWS, ROW_H, WIDTH, TOP = 22, 22, 600, 88
-local C = { open="FFFFFF", done="66CC66", partial="E8C15A", skip="808080", head="E8C15A",
+local C = { open="FFFFFF", done="66CC66", partial="E8C15A", skip="808080", approved="7FB2FF", head="E8C15A",
             note="A0A0A0", here="5AC8FA", where="C8B48C", prog="9FC5E8", sect="F0E6D2", empty="707070", tab="A0A0A0", tabOn="FFFFFF" }
 local SECT_C = { Crafting="9FC5E8", Buy="7FD3A0", Sell="E8A55A", Listings="E8C15A", Flip="C9A0DC", Other="A0A0A0" }
-local BOX = { open="[  ]", done="[x]", partial="[~]", skip="[-]" }
+local BOX = { open="[  ]", done="[x]", partial="[~]", skip="[-]", approved="[A]" }
 
 local function col(hex, s) return "|c" .. hex .. tostring(s) .. "|r" end
 local function norm(s) return (tostring(s or ""):lower():gsub("[^%w]", "")) end
 local function fmt(n) return n and ZO_CommaDelimitNumber(n) or "" end
 
 local function groups() return (CoachClaude_Tasks and CoachClaude_Tasks.groups) or {} end
+CC.groups = groups
 local DEFAULT_SECTIONS = { "Crafting", "Buy", "Sell", "Listings", "Flip" }
 local function sections() return (CoachClaude_Tasks and CoachClaude_Tasks.sections) or DEFAULT_SECTIONS end
 
 -- state entry: nil (open) or { s = "done"|"partial"|"skip"|"remove", qty = n, have = n, t = ts }
 local function entry(id) return CC.sv.state[id] end
-local function stateOf(id) local e = entry(id); return e and e.s or "open" end
+-- a task the plan pre-approved (t.approved) counts as approved until you change it
+local function stateOf(t)
+  local e = entry(t.id)
+  if e then return e.s end
+  return t.approved and "approved" or "open"
+end
+CC.stateOfTask = stateOf
+
+-- the group a task belongs to (for its guild)
+local function groupOf(t)
+  for _, g in ipairs(groups()) do
+    for _, x in ipairs(g.tasks or {}) do if x == t then return g end end
+  end
+end
+local function actionable(t) return CC.Store and CC.Store.Actionable(t, groupOf(t)) end
 
 -- Inventory index by item name: backpack + bank (+ ESO Plus bank) + craft bag. Rebuilt when inventory changes.
 local function addSlot(idx, bag, slot)
@@ -111,7 +128,7 @@ end
 
 local function setState(t, s, qty, why)
   local _, have = moved(t)
-  if s == "open" then CC.sv.state[t.id] = nil
+  if s == "open" and not t.approved then CC.sv.state[t.id] = nil
   else CC.sv.state[t.id] = { s = s, qty = qty, have = have, why = why, t = GetTimeStamp() } end
   local log = CC.sv.log
   log[#log + 1] = { id = t.id, s = s, qty = qty, have = have, why = why, t = GetTimeStamp() }
@@ -119,6 +136,7 @@ local function setState(t, s, qty, why)
   PlaySound(SOUNDS.DEFAULT_CLICK)
   CC.Refresh()
 end
+CC.SetTaskState = setState
 
 local function currentGuild()
   if not CC.atStore then return nil end
@@ -132,12 +150,12 @@ local function groupLines(g, here)
   local folded = CC.sv.folded[g.name]
   local taskLines = {}
   for _, t in ipairs(g.tasks or {}) do
-    local s = stateOf(t.id)
+    local s = stateOf(t)
     if s == "remove" then
       removed = removed + 1
     else
       gTotal = gTotal + 1
-      if s ~= "open" then gDone = gDone + 1 end
+      if s ~= "open" and s ~= "approved" then gDone = gDone + 1 end
       local e = entry(t.id)
       local txt = t.text or t.item or "?"
       if t.qty then txt = txt .. " x" .. fmt(t.qty) end
@@ -159,6 +177,10 @@ local function groupLines(g, here)
       if have then
         local need = t.kind == "buy" and (t.need or nil)
         extra[#extra + 1] = col(C.note, "have " .. fmt(have) .. (need and ("/" .. fmt(need)) or ""))
+      end
+      if s == "approved" then
+        local left = actionable(t) and CC.Store.Remaining(t)
+        extra[#extra + 1] = col(C.approved, "approved - buys at " .. (g.guild or "?") .. (left and left < t.qty and (" (" .. fmt(left) .. " left)") or ""))
       end
       if #extra > 0 then txt = txt .. "  " .. table.concat(extra, "  ") end
       local colr = C[s] or C.open
@@ -185,6 +207,11 @@ local function buildLines()
   local lines, total, done, removed = {}, 0, 0, 0
   local tab = CC.sv.tab or "All"
   CC.counts = { All = 0 }
+  if CC.view == "settings" and CC.Store then
+    CC.order = DEFAULT_SECTIONS
+    return CC.Store.SettingLines(), 0, 0, 0
+  end
+  if CC.Store then for _, l in ipairs(CC.Store.Lines()) do lines[#lines + 1] = l end end
   local here = currentGuild()
   local order, bySection, known = {}, {}, {}
   for _, name in ipairs(sections()) do order[#order + 1] = name; bySection[name] = {}; known[norm(name)] = name end
@@ -248,6 +275,9 @@ function CC.Refresh()
   local lines, total, done, removed = buildLines()
   CC.lines = lines
   refreshTabs()
+  local inSettings = CC.view == "settings"
+  for _, t in ipairs(CC.tabs or {}) do if inSettings then t:SetHidden(true) end end
+  if CC.gear then CC.gear:SetText(col(inSettings and C.tabOn or C.tab, inSettings and "[Tasks]" or "Settings")) end
   local gen = CoachClaude_Tasks and CoachClaude_Tasks.generated or "no tasks loaded"
   CC.title:SetText(col(C.head, "Coach Claude") .. "  " .. done .. "/" .. total .. " done" ..
     (removed > 0 and col(C.note, "  (" .. removed .. " removed)") or ""))
@@ -255,12 +285,15 @@ function CC.Refresh()
   if CC.sv.collapsed then
     for i = 1, ROWS do CC.rows[i]:SetHidden(true) end
     for _, t in ipairs(CC.tabs or {}) do t:SetHidden(true) end
+    if CC.gear then CC.gear:SetHidden(true) end
     CC.sub:SetHidden(true); CC.pager:SetText("")
     CC.win:SetHeight(40)
     return
   end
   CC.sub:SetHidden(false)
-  CC.sub:SetText(col(C.note, gen .. "   |   left-click: done   right-click: more"))
+  if CC.gear then CC.gear:SetHidden(false) end
+  local dry = CC.sv.rules and CC.sv.rules.dry
+  CC.sub:SetText(col(C.note, gen .. "   |   left-click: done   right-click: more") .. (dry and col("9FC5E8", "   |   dry run") or ""))
   local pages = math.max(1, math.ceil(#lines / ROWS))
   CC.page = zo_clamp(CC.page or 1, 1, pages)
   local first, shown = (CC.page - 1) * ROWS, 0
@@ -268,7 +301,7 @@ function CC.Refresh()
     local row, line = CC.rows[i], lines[first + i]
     row.line = line
     if line then
-      row:SetFont(line.kind == "section" and "ZoFontWinH5" or (line.kind == "head" and "ZoFontGameBold" or "ZoFontGame"))
+      row:SetFont((line.kind == "section" or line.kind == "store") and "ZoFontWinH5" or (line.kind == "head" and "ZoFontGameBold" or "ZoFontGame"))
       row:SetText(line.text); row:SetHidden(false); shown = i
     else row:SetText(""); row:SetHidden(true) end
   end
@@ -291,8 +324,15 @@ end
 
 local function taskMenu(ctrl, t)
   ClearMenu()
-  local s = stateOf(t.id)
+  local s = stateOf(t)
   local mv = moved(t)
+  if actionable(t) then
+    if s == "approved" then
+      AddMenuItem("Unapprove (don't buy at the store)", function() setState(t, "open") end)
+    else
+      AddMenuItem("Approve - buy at " .. groupOf(t).guild .. " inside my rules", function() setState(t, "approved") end)
+    end
+  end
   AddMenuItem("Done", function() setState(t, "done", t.qty) end)
   -- Two partial outcomes only. Quantity comes from inventory movement since the plan loaded.
   if t.item and t.qty then
@@ -341,6 +381,15 @@ local function buildUI()
   CC.fold:SetAnchor(TOPRIGHT, close, TOPLEFT, -14, 0)
   CC.fold:SetHandler("OnMouseUp", function() CC.sv.collapsed = not CC.sv.collapsed; CC.Refresh() end)
 
+  CC.gear = wm:CreateControl("$(parent)Gear", win, CT_LABEL)
+  CC.gear:SetFont("ZoFontGameBold"); CC.gear:SetMouseEnabled(true)
+  CC.gear:SetAnchor(RIGHT, CC.fold, LEFT, -16, 0)
+  CC.gear:SetHandler("OnMouseUp", function(_, _, upInside)
+    if upInside then CC.ToggleSettings() end
+  end)
+  CC.gear:SetHandler("OnMouseEnter", function(self) tooltip(self, "Rules for approved buys: tolerance, gold cap, keep-at-least, dry run.") end)
+  CC.gear:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
+
   CC.tabs = {}
   for i = 1, 7 do
     local t = wm:CreateControl("$(parent)Tab" .. i, win, CT_LABEL)
@@ -380,8 +429,22 @@ local function buildUI()
         if button == MOUSE_BUTTON_INDEX_RIGHT then
           taskMenu(self, l.task)
         else
-          setState(l.task, stateOf(l.task.id) == "done" and "open" or "done", l.task.qty)
+          local s = stateOf(l.task)
+          if actionable(l.task) then
+            -- open -> approved -> done -> open
+            if s == "approved" then setState(l.task, "done", l.task.qty)
+            elseif s == "done" then setState(l.task, "open")
+            else setState(l.task, "approved") end
+          else
+            setState(l.task, s == "done" and "open" or "done", l.task.qty)
+          end
         end
+      elseif l.kind == "setting" then
+        CC.Store.ChangeSetting(l.key, button == MOUSE_BUTTON_INDEX_RIGHT)
+      elseif l.kind == "storeRun" then
+        CC.Store.Run()
+      elseif l.kind == "decision" then
+        if button == MOUSE_BUTTON_INDEX_RIGHT then CC.Store.Skip(l.opt) else CC.Store.Take(l.opt) end
       end
     end)
     CC.rows[i] = r
@@ -398,14 +461,27 @@ local function buildUI()
   end)
 end
 
+function CC.ToggleSettings()
+  if CC.view == "settings" then CC.view = nil else CC.view = "settings" end
+  CC.page = 1
+  CC.Refresh()
+end
+
 local function slash(arg)
   arg = (arg or ""):lower()
   if arg == "reset" then
     CC.sv.state = {}; CC.Refresh(); d("[Coach Claude] All ticks cleared (removed tasks restored).")
   elseif arg == "fold" then
     CC.sv.collapsed = not CC.sv.collapsed; CC.Refresh()
+  elseif arg == "run" then
+    if CC.atStore then CC.Store.Run() else d("[Coach Claude] Open a guild store first.") end
+  elseif arg == "dry" then
+    CC.sv.rules.dry = not CC.sv.rules.dry; CC.Refresh()
+    d("[Coach Claude] Dry run " .. (CC.sv.rules.dry and "ON - nothing will be bought." or "OFF - approved buys will spend gold."))
+  elseif arg == "settings" then
+    CC.ToggleSettings(); CC.Show(true)
   elseif arg == "help" then
-    d("[Coach Claude] /coach show/hide | /coach fold collapse | /coach reset clear ticks")
+    d("[Coach Claude] /coach show/hide | /coach fold | /coach reset | /coach settings | /coach run (at a store) | /coach dry")
     d("Left-click task = done. Right-click = partial / skip / remove. Click group header = fold. /reloadui saves for your coach.")
   else
     CC.Show(CC.win:IsHidden())
@@ -422,6 +498,7 @@ local function onLoaded(_, addon)
     if type(v) == "string" then CC.sv.state[id] = { s = v, t = GetTimeStamp() } end
   end
   CC.sv.base = CC.sv.base or {}; CC.sv.folded = CC.sv.folded or {}
+  CC.Store.Init()
   CC.sv.lastGenerated = CoachClaude_Tasks and CoachClaude_Tasks.generated
   -- baseline inventory per task the first time a plan is seen
   for _, g in ipairs(groups()) do

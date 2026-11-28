@@ -2,7 +2,7 @@
   "message": "",
   "sectionNotes": {
     "Crafting": "Writs and stock targets.",
-    "Buy": "Buys worth making.",
+    "Buy": "Buys worth making. Approve one (click until [A]) and Coach buys it at that guild's store, inside your rules.",
     "Sell": "Things to list or vendor.",
     "Flip": "Items bought to resell."
   },
@@ -14,6 +14,16 @@
       "where": "List from any bank: Guild Store tab > Your Guild Name",
       "tasks": [
         {"id": "s-1", "item": "Dreugh Wax", "qty": 2, "price": 9500, "note": "Sale average ~9,800; sells many times a day"}
+      ]
+    },
+    {
+      "section": "Buy",
+      "name": "Buy at Their Guild Name",
+      "guild": "Their Guild Name",
+      "where": "Their trader: Zone, Town",
+      "tasks": [
+        {"id": "b-1", "kind": "buy", "item": "Rosin", "qty": 10, "price": 420, "avg": 443,
+         "note": "Target per item; avg = sale average (never-above-average rule). Add \"approved\": true only if the player approved it in chat"}
       ]
     }
   ]

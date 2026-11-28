@@ -6,7 +6,8 @@ TCC check: one command after a /reloadui (or logout).
   2. compares with the last check and writes check_summary.json + prints a short report:
        new sales since last check, listings per guild, above-market items, likely sales,
        top flip leads, and which dashboard files changed (unchanged ones need no upload)
-  3. runs tcc_coach.py to rebuild the coach's Tasks.lua (automatic Listings section,
+  3. reads what the Coach addon bought at guild stores (approved buys, dry runs logged separately)
+  4. runs tcc_coach.py to rebuild the coach's Tasks.lua (automatic Listings section,
      hand-written sections from coach_plan.json)
 
 Usage: python3 tcc_check.py
@@ -29,6 +30,31 @@ def digest(path, skip=("snapshot_date", "days_listed", "listed_for")):
     rs = rows(path)
     keep = [{k: v for k, v in r.items() if k not in skip} for r in rs]
     return hashlib.sha256(json.dumps(keep, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def coach_buys(live, since):
+    """Store actions the Coach addon logged (CoachClaude_SV ... buys) after `since` (epoch seconds)."""
+    path = os.path.join(live, "SavedVariables", "CoachClaude_SV.lua")
+    if not os.path.exists(path):
+        return []
+    sys.path.insert(0, HERE)
+    from tcc_export import read_var
+    try:
+        sv = read_var(path, "CoachClaude_SV")
+    except (ValueError, json.JSONDecodeError):
+        return []
+    found = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            if isinstance(node.get("buys"), (list, dict)):
+                b = node["buys"]
+                found.extend(b.values() if isinstance(b, dict) else b)
+            for v in node.values():
+                if isinstance(v, dict) and v is not node.get("buys"):
+                    walk(v)
+    walk(sv)
+    return sorted((b for b in found if int(b.get("t", 0)) > since), key=lambda b: b.get("t", 0))
 
 
 def main(live, work, coach_dir=None):
@@ -90,7 +116,13 @@ def main(live, work, coach_dir=None):
                                           "margin_per_unit_gold", "market_sales_30d")} for r in opps[:5]],
         "previous_check": last.get("at"),
     }
-    state["last_check"] = {"at": summary["checked_at"], "digests": digests}
+    buys = coach_buys(live, int(last.get("coach_buys_t", 0)))
+    real = [b for b in buys if not b.get("dry")]
+    summary["coach_buys"] = real
+    summary["coach_spent"] = sum(int(b["total"]) for b in real)
+    summary["coach_dry_runs"] = [b for b in buys if b.get("dry")]
+    state["last_check"] = {"at": summary["checked_at"], "digests": digests,
+                           "coach_buys_t": max([int(b.get("t", 0)) for b in buys] + [int(last.get("coach_buys_t", 0))])}
     json.dump(state, open(state_path, "w"), indent=1)
     json.dump(summary, open(os.path.join(work, "check_summary.json"), "w"), indent=1)
 
@@ -102,6 +134,12 @@ def main(live, work, coach_dir=None):
     print(f"  Listings: {summary['listings']}, ~{summary['asking']:,} asking  "
           + ", ".join(f"{g} {v['listings']}" for g, v in by_guild.items()))
     print(f"  Likely to sell: {summary['likely_to_sell']} (~{summary['likely_net']:,} net)   Above market: {len(summary['above_market'])}")
+    if summary["coach_buys"] or summary["coach_dry_runs"]:
+        print(f"  Coach store buys: {len(real)} (~{summary['coach_spent']:,} spent)"
+              + (f", {len(summary['coach_dry_runs'])} dry-run" if summary["coach_dry_runs"] else ""))
+        for b in buys[-12:]:
+            print(f"    {'DRY ' if b.get('dry') else ''}{b['item']} x{b['qty']} @ {round(float(b['unit'])):,} = {int(b['total']):,}"
+                  f"  at {b.get('guild', '?')}  ({b.get('how', '')})")
     print("  Dashboard files changed: " + (", ".join(k for k, v in changed.items() if v) or "none"))
 
     if coach_dir:

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0 (2026-11-28), approved buys
+- Approve buy tasks (click until `[A]`, or Claude marks them when you say so in chat).
+- When you open a guild store, approved buys for that guild run inside your rules: exact matches are bought, everything else becomes a decision row (close match, bigger stack, partial, over your price rule, rejected by gold rule, also here). Left-click buys, right-click skips.
+- Settings tab: dry run (on by default), check on open, automatic buying, confirm each automatic buy, price tolerance, close-match size, never above the sale average, gold cap per visit, keep at least, other guilds' items.
+- Decision rows are checked again before buying: a listing that sold or changed price is never bought.
+- "Cheaper per item in a bigger stack" hint after an exact buy.
+- Every purchase, decision and store search is saved; `tcc_check.py` reports purchases since the last check.
+- `/coach settings`, `/coach run`, `/coach dry`.
+
 ## 1.6.0 (2026-11-28), first public release
 - Tabbed coach window: All, Crafting, Buy, Sell, Listings, Flip, with open-task counts and a note on hover.
 - Section colours, larger section headers, bold group names; folds are remembered.

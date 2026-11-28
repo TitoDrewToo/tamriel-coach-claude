@@ -1,6 +1,6 @@
 # Tamriel Coach Claude
 
-**Free and open source.** An Elder Scrolls Online addon that turns your trading data into a daily plan inside the game: what to list and at what price, what to hold, what to craft, and what's worth buying.
+**Free and open source.** An Elder Scrolls Online addon that turns your trading data into a daily plan inside the game: what to list and at what price, what to hold, what to craft, and what's worth buying. New in 1.7: buys you approve are made for you when you open the guild store, inside rules you set.
 
 Claude reads your saved game data (from Tamriel Trade Centre and Inventory Insight) and writes your plan. The **Coach Claude** addon shows it in game as a tabbed checklist. Your ticks go back to Claude on the next "check".
 
@@ -30,6 +30,7 @@ Works on PC and Mac, EU and NA megaservers. The scripts detect your server, your
 - **Live progress:** "have N" and "N moved" counts from your bags and bank.
 - **Your choices stick:** left-click = done; right-click = partial ("bought some, need alternatives" or "listed some, keeping the rest as stock"), skip or remove. Claude respects them next time.
 - **Automatic Listings section:** what is on your traders, sales since your last check, and listings priced above what buyers actually pay.
+- **Approved buys (1.7):** approve a buy task, open that guild's store, and Coach buys it inside your rules. See below.
 
 ## Setup
 
@@ -66,6 +67,39 @@ This works, with more manual steps; if your TTC file is large, Claude Pro handle
 2. `/reloadui` (or log out). The game saves addon data only then.
 3. Tell Claude **"check"**. It reads your data and writes a new plan.
 4. `/reloadui` again. The new plan appears in game.
+5. Approve the buys you want (click a buy task until it shows `[A]`), then visit the store.
+
+## Approved buys at the guild store
+
+Like Dolgubon's Lazy Writ Crafter at a crafting station: nothing happens until **you** open a guild store. Then Coach checks only the buy tasks **you approved** for that guild, one search every few seconds, and acts only **inside your rules**.
+
+- **Exact match inside your rules** (the quantity you planned, at or under your ceiling): bought automatically.
+- **Anything else becomes a decision row**, with the math on hover. Left-click buys it, right-click skips it:
+  - **Close match:** a stack within ±10% of your quantity at your price. Accepting it completes the task.
+  - **Good deal, more stock:** a bigger stack that is cheaper or equal per item, with what the extras are worth.
+  - **Partial / fill from several stacks:** part of what you need now, the rest later.
+  - **Over your price rule:** the cheapest listing above your ceiling, with how much over plan it is.
+  - **Rejected by gold rule:** inside your price rule but over your gold cap or keep-at-least.
+  - **Also here:** an item you planned for another guild, found at this store inside your rules (never bought automatically).
+- Before buying a decision row, Coach checks the store again: if the listing sold or changed price, nothing is bought.
+- Every purchase and every decision (offered, accepted, skipped) is saved for your coach.
+
+### Settings (top right of the Coach window)
+
+| Setting | Default | What it does |
+|---|---|---|
+| Dry run | **On** | Logs "would buy", spends nothing. Turn it off when you're ready |
+| Check approved items when I open the store | On | Off: nothing is searched until you click "check" |
+| Buy exact matches automatically | On | Off: even a perfect match waits for your click |
+| Ask me to confirm each automatic buy | Off | On: ESO's confirm box opens for every automatic buy |
+| Price tolerance per item | 5g | Ceiling = your target + this |
+| Close-match stack size | ±10% | How near a stack must be to count as a close match |
+| Never pay above the sale average | On | Caps the ceiling at the sale average in your plan |
+| Gold cap per store visit | 20,000 | Automatic buys stop at this total |
+| Always keep at least | Off | Never lets an automatic buy take your gold below this |
+| Also check items planned for other guilds | On | Shows them as "Also here" decisions |
+
+Change a setting with left-click (up) or right-click (down). Changes apply at once.
 
 ## The scripts
 
@@ -95,7 +129,7 @@ The analyzer has a free trial; after that it is part of a Smart Storage plan (Pr
 
 ## Good to know
 
-- **Nothing automates the game.** The addon only reads data ESO saves for every addon, and Claude never acts in game. Buying, listing and crafting stay with you.
+- **You stay in charge.** Claude never acts in game: it only reads the data ESO saves for every addon and writes your plan. The addon never moves your character or visits a store. It acts only while you have a guild store open, only on buys you approved, and only inside your rules. Dry run is on until you turn it off, and you can switch automatic buying off entirely.
 - Prices come from Tamriel Trade Centre's price table. Claude judges them by what buyers actually pay (the sale average), not by the cheapest listing, which is often an outlier.
 - Updates reach the game only on `/reloadui`: ESO addons can't connect to the internet.
 - Feedback and issues are welcome in this repo.
