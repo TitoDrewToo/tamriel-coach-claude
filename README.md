@@ -4,6 +4,8 @@
 
 Claude reads your saved game data (from Tamriel Trade Centre and Inventory Insight) and writes your plan. The **Coach Claude** addon shows it in game as a tabbed checklist. Your ticks go back to Claude on the next "check".
 
+**Download:** [ESOUI](https://www.esoui.com/downloads/info5130-TamrielCoachClaude.html) (or Minion: search "Tamriel Coach Claude") · [GitHub releases](https://github.com/TitoDrewToo/tamriel-coach-claude/releases/latest) (addon + Claude skill)
+
 ![Coach Claude at a guild trader: an approved buy made (dry run), a close match and an over-price decision](docs/images/coach-at-trader.jpg)
 
 ```
