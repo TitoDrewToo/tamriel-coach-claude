@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+# personal data never belongs in this repo
+market_state.json
+check_summary.json
+coach_plan.json
+views/
+exports/

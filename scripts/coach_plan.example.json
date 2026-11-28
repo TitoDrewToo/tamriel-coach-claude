@@ -1,0 +1,20 @@
+{
+  "message": "",
+  "sectionNotes": {
+    "Crafting": "Writs and stock targets.",
+    "Buy": "Buys worth making.",
+    "Sell": "Things to list or vendor.",
+    "Flip": "Items bought to resell."
+  },
+  "groups": [
+    {
+      "section": "Sell",
+      "name": "List at your guild trader",
+      "guild": "Your Guild Name",
+      "where": "List from any bank: Guild Store tab > Your Guild Name",
+      "tasks": [
+        {"id": "s-1", "item": "Dreugh Wax", "qty": 2, "price": 9500, "note": "Sale average ~9,800; sells many times a day"}
+      ]
+    }
+  ]
+}
