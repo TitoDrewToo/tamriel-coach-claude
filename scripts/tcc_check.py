@@ -34,7 +34,7 @@ def digest(path, skip=("snapshot_date", "days_listed", "listed_for")):
 
 def coach_buys(live, since):
     """Store actions the Coach addon logged (CoachClaude_SV ... buys) after `since` (epoch seconds)."""
-    path = os.path.join(live, "SavedVariables", "CoachClaude_SV.lua")
+    path = os.path.join(live, "SavedVariables", "CoachClaude.lua")
     if not os.path.exists(path):
         return []
     sys.path.insert(0, HERE)
