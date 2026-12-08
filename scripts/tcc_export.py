@@ -38,7 +38,7 @@ def read_assign(path, marker):
     return lua_to_obj(s)
 
 def guild_label(name):
-    """TTC stores some guild names without spaces ("TheGoldenTrade"); restore them for display."""
+    """TTC stores some guild names without spaces ("TheCozyGoblins"); restore them for display."""
     if " " in name or not re.search(r"[a-z][A-Z]", name):
         return name
     return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", name)

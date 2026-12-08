@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.7.4 (2026-12-08)
+- **Fixed:** "Send to Coach" no longer breaks the game's own Destroy option in the inventory menu. The menu entry now goes through **LibCustomMenu** (optional; most players already have it). Without it, point at an item and type `/coach send`.
+- **Clear vs Never:** right-click a task to **Clear** it (hide for now; the coach may suggest it again) or **Never suggest again**.
+- **Daily routines:** plan groups marked `"reset": "daily"` (writs, dailies) untick themselves at the daily reset (EU by default; NA via `resetHourUTC`).
+- **Standing lists:** groups marked `"standing": true` (or with "keep" in the name) stay across checks; a tick means "have it", not "finished".
+- **Tidier plans:** each check clears finished tasks: done, cleared, buys the store filled, and sell tasks you have since listed or sold.
+- **Quality-aware buys:** a buy task can set `"quality"` (1-5), so a cheap purple glyph is never bought for a gold one.
+- **Sticker book:** Coach saves which set pieces you have collected (once per login, or `/coach sets`), so your coach can plan around them.
+- **Smoother in combat:** the window no longer refreshes on every hit (gear durability changes are ignored; refreshes wait until combat ends).
+- **Intel cards:** a verdict and target price for each item you send, with the reasoning on hover.
+
 ## 1.7.2 (2026-11-29)
 - **Send to Coach:** right-click an item in your bags or bank. Your next plan shows an intel card in the new **Intel** tab: how fast it moves, what it's worth, whether listings are over or under what actually sells, and what to do if you're selling or buying.
 - Fixed: the check now reports Coach's store purchases (it was reading the wrong saved file).

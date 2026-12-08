@@ -14,6 +14,17 @@ Buy tasks the addon can act on at a guild store (approved buys, v1.7+) need, in 
     {"id": "...", "kind": "buy", "item": "Kuta", "qty": 20, "price": 100, "avg": 110, "approved": false}
   price = target per item, avg = TTC sale average (for the never-above-average rule).
   "approved": true only when the player said so in chat; otherwise they approve in game.
+  "quality": 1-5 (5 = gold) when the same name comes in several qualities (glyphs, gear):
+  the store then only buys that quality. Without it, a cheap purple glyph matches a gold one.
+
+Group flags: "standing": true keeps a group's tasks across checks (a tick means "have it" or
+"stored", not "finished"); "reset": "daily" makes a routine whose ticks clear in game at the
+daily reset ("resetHourUTC", default 3 for EU, 10 for NA). Groups with "keep" in the name are
+standing too.
+
+Finished tasks leave the plan on each check (tcc_check.py tidy): ticked Done, Clear or
+Never-suggest-again, buy tasks the store filled, and sell tasks whose item was listed or sold after
+the task was added ("added" is stamped on first sight).
 
 Usage: python3 tcc_coach.py <work folder> <AddOns/CoachClaude folder>
 """
@@ -103,9 +114,9 @@ def main(work, coach_dir):
                     if i.get("sale_avg") else f"You have {i.get('count', 1):,}")
             tasks.append({"id": tid("inbox", i.get("name"), i.get("t")), "item": i.get("name"), "qty": i.get("count"),
                           "text": f"{i.get('name')}: {i.get('headline', '')}",
-                          "note": f"{nums}.\nIf selling: {i.get('selling', '')}\nIf buying: {i.get('buying', '')}\nTick it when you're done with it."})
+                          "note": f"{nums}.\nWhy: {i.get('selling', '')}\nIf buying: {i.get('buying', '')}\nTick it when you're done with it."})
         auto.append({"section": "Intel", "name": "Sent to Coach",
-                     "where": "Items you right-clicked > Send to Coach. Hover a row for what to do if selling or buying", "tasks": tasks})
+                     "where": "Items you sent to the coach: a verdict and target price each. Hover a row for the reasoning", "tasks": tasks})
 
     low = s.get("stock_low") or []
     if low:

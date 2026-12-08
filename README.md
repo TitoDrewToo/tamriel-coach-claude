@@ -32,10 +32,10 @@ Works on PC and Mac, EU and NA megaservers. The scripts detect your server, your
 - **Tabs:** All, Crafting, Buy, Sell, Listings, Flip, each with a count of open tasks.
 - **Short rows, details on hover:** prices, sale averages, where to list, why.
 - **Live progress:** "have N" and "N moved" counts from your bags and bank.
-- **Your choices stick:** left-click = done; right-click = partial ("bought some, need alternatives" or "listed some, keeping the rest as stock"), skip or remove. Claude respects them next time.
+- **Your choices stick:** left-click = done; right-click = partial ("bought some, need alternatives" or "listed some, keeping the rest as stock"), skip, clear (hide for now) or never suggest again. Claude respects them next time.
 - **Automatic Listings section:** what is on your traders, sales since your last check, and listings priced above what buyers actually pay.
 - **Approved buys (1.7):** approve a buy task, open that guild's store, and Coach buys it inside your rules. See below.
-- **Send to Coach:** right-click any item in your bags or bank → "Send to Coach". Your next plan shows an intel card in the **Intel** tab: how fast it moves, what it's worth, and what to do if you're selling or buying.
+- **Send to Coach:** right-click any item in your bags or bank → "Send to Coach" (needs LibCustomMenu; without it, point at the item and type `/coach send`). Your next plan shows an intel card in the **Intel** tab: how fast it moves, what it's worth, and what to do if you're selling or buying.
 - **Stock targets:** tell Claude "keep at least 100 Rubedite Ingot". Anything below target shows under Crafting as "Low stock".
 - **Writs:** your active crafting writs are saved, so a check can tell you what's missing before you craft.
 - **Resizable window:** drag an edge or corner; long rows end in "..." and show in full on hover.
@@ -166,6 +166,10 @@ The analyzer has a free trial; after that it is part of a Smart Storage plan (Pr
 - Prices come from Tamriel Trade Centre's price table. Claude judges them by what buyers actually pay (the sale average), not by the cheapest listing, which is often an outlier.
 - Updates reach the game only on `/reloadui`: ESO addons can't connect to the internet.
 - Feedback and issues are welcome in this repo.
+
+## Support
+
+TCC is free and always will be: every feature, for everyone. If it has helped you price a listing, catch a bargain or finish your writs faster, you can leave a tip at **[ko-fi.com/titodrew](https://ko-fi.com/titodrew)**. No perks, no paywalls, just thanks; tips keep the updates coming.
 
 ## License
 
