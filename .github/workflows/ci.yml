@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lua:
+    name: Lua (addon)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lua 5.1 and luacheck
+        run: sudo apt-get update -q && sudo apt-get install -y -q lua5.1 lua-check
+      - name: Syntax check (ESO runs Lua 5.1)
+        run: for f in addon/CoachClaude/*.lua; do luac5.1 -p "$f"; done
+      - name: Lint
+        run: luacheck addon/CoachClaude
+
+  python:
+    name: Python (scripts)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lint
+        run: pip install -q pyflakes && python -m pyflakes scripts tests
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v

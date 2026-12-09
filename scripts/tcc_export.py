@@ -9,7 +9,7 @@ Usage:  python tcc_export.py [ESO live folder] [output folder]
   With no arguments it looks in the usual Documents / OneDrive Documents locations.
 """
 import csv, json, os, re, sys, time
-from datetime import datetime, timezone, timedelta
+from datetime import datetime
 
 ACCOUNT = None   # auto-detected from your SavedVariables (e.g. "@YourName")
 SERVER = None    # auto-detected: "EU" or "NA" (whichever has your data)

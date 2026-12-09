@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.5 (2026-12-09)
+- **Leaner inventory updates:** the game now filters item events before they reach Coach (only real item changes, not durability, charges or dyes).
+- **Code clean-up from the ESOUI review:** direct calls to documented game functions instead of defensive wrappers and existence checks; the two remaining guarded calls say why they are guarded.
+- **Quality checks:** every push runs a Lua 5.1 syntax check and luacheck on the addon, and lint plus unit tests on the Python scripts (GitHub Actions).
+- No change to how Coach looks or what it does.
+
 ## 1.7.4 (2026-12-08)
 - **Fixed:** "Send to Coach" no longer breaks the game's own Destroy option in the inventory menu. The menu entry now goes through **LibCustomMenu** (optional; most players already have it). Without it, point at an item and type `/coach send`.
 - **Clear vs Never:** right-click a task to **Clear** it (hide for now; the coach may suggest it again) or **Never suggest again**.

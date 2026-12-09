@@ -1,5 +1,7 @@
 # Tamriel Coach Claude
 
+[![CI](https://github.com/TitoDrewToo/tamriel-coach-claude/actions/workflows/ci.yml/badge.svg)](https://github.com/TitoDrewToo/tamriel-coach-claude/actions/workflows/ci.yml)
+
 **Free and open source.** An Elder Scrolls Online addon that turns your trading data into a daily plan inside the game: what to list and at what price, what to hold, what to craft, and what's worth buying. New in 1.7: buys you approve are made for you when you open the guild store, inside rules you set.
 
 Claude reads your saved game data (from Tamriel Trade Centre and Inventory Insight) and writes your plan. The **Coach Claude** addon shows it in game as a tabbed checklist. Your ticks go back to Claude on the next "check".
@@ -166,6 +168,20 @@ The analyzer has a free trial; after that it is part of a Smart Storage plan (Pr
 - Prices come from Tamriel Trade Centre's price table. Claude judges them by what buyers actually pay (the sale average), not by the cheapest listing, which is often an outlier.
 - Updates reach the game only on `/reloadui`: ESO addons can't connect to the internet.
 - Feedback and issues are welcome in this repo.
+
+## Development
+
+- `addon/CoachClaude/`: the addon (Lua 5.1, ESO API). Globals: the `CoachClaude` namespace, `CoachClaude_Tasks` (the plan file the coach writes) and `CoachClaude_SV` (SavedVariables).
+- `scripts/`: the check and plan scripts (Python 3, standard library only).
+- `skill/tamriel-coach/`: the Claude skill.
+
+Checks run on every push (GitHub Actions) and locally:
+
+```
+luacheck addon/CoachClaude
+python -m pyflakes scripts tests
+python -m unittest discover -s tests
+```
 
 ## Support
 
