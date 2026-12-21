@@ -16,6 +16,21 @@ Claude  --writes-->  AddOns/CoachClaude/Tasks.lua  --/reloadui-->  in-game check
    +---- "check" <-- SavedVariables (your ticks, sales, inventory) <------+
 ```
 
+## What the coach does for you
+
+TCC is more than a checklist or an auto-buyer. The coaching happens in your chat with Claude:
+
+- **Reads the market for you:** compares your listings against real sale averages (not one-off cheap listings) and tells you what's priced right, what's overpriced and what's likely to sell.
+- **Plans your trading:** what to sell, at what price, and at which guild trader. It also tells you **where to go to buy**, with the trader and zone, when items you need are listed below your target price.
+- **Spots opportunities:** flips worth making, materials worth stocking, and items not worth a trader slot.
+- **Works toward longer goals:** stock targets for crafting materials, writ material planning, and building gold over time instead of one-off sales.
+- **Item intel:** "Send to Coach" on any item gives you a card covering its price movement, value, supply and what to do if you're selling or buying.
+- **Safe buying, only if you approve:** dry run on by default, spending caps, never above the average sale price. Nothing is bought without your say.
+
+### Your coach, your way
+
+There's no fixed menu of strategies. The coaching is between you and your own Claude, so it fits how *you* play. Tell it your goals ("keep 200 Rosin in stock", "focus on furnishing mats", "never sell my alchemy plants", "plan for 1M gold by spring") and it adapts the plan to you. It's tailored to the player, not the developer.
+
 ## How it runs
 
 **TCC is free.** It works best with **Claude Pro**, for both setup and daily use.
